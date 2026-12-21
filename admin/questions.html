@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Past Exam Files - Admin</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        /* WHITE HEADER */
+        .navbar {
+            background-color: #FFFFFF !important;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .navbar .logo {
+            color: #162B4D !important;
+        }
+
+        .navbar .nav-links a {
+            color: #162B4D !important;
+        }
+
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active-page {
+            color: #2563EB !important;
+        }
+
+        .wide-card {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 15px;
+        }
+
+        .file-box {
+            border: 2px dashed #2563EB;
+            background: #F8FAFC;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .btn-upload {
+            background: #162B4D;
+            color: white;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn-upload:hover {
+            background: #2563EB;
+        }
+
+        .btn-open {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 5px;
+        }
+
+        .btn-open:hover {
+            background: #047857;
+        }
+
+        .btn-del {
+            background: #DC2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        @media screen and (max-width: 768px) {
+            .wide-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- WHITE HEADER -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <h2 class="logo">Entrance Exam Preparation System</h2>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="students.html">Students</a>
+                <a href="subjects.html">Subjects</a>
+                <a href="materials.html">Materials</a>
+                <a href="questions.html" class="active-page">Past Exams</a>
+                <a href="examinations.html">Examinations</a>
+                <a href="results.html">Results</a>
+                <a href="../index.html">Website</a>
+                <a href="#" id="logoutBtn">Logout</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h2>Admin Panel</h2>
+
+            <a href="dashboard.html">Dashboard</a>
+            <a href="students.html">Manage Students</a>
+            <a href="subjects.html">Manage Subjects</a>
+            <a href="materials.html">Manage Materials</a>
+            <a href="questions.html" class="active-page">Upload Past Exams</a>
+            <a href="examinations.html">Manage Examinations</a>
+            <a href="results.html">View Results</a>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-content">
+
+            <h1>Upload Past Examination Files</h1>
+
+            <p>
+                Upload past entrance exam papers specified by year
+                (with answers and explanations included in the file).
+            </p>
+
+
+            <!-- UPLOAD FORM -->
+            <section class="wide-card">
+
+                <form id="uploadForm">
+
+                    <div class="grid-2">
+
+                        <div class="form-group">
+                            <label for="subject">Select Subject</label>
+
+                            <select id="subject" required>
+                                <option value="">-- Select Subject --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="examYear">Examination Year</label>
+
+                            <select id="examYear" required>
+                                <option value="">-- Select Year --</option>
+                                <option value="2017 E.C.">2017 E.C. (2024/25)</option>
+                                <option value="2016 E.C.">2016 E.C. (2023/24)</option>
+                                <option value="2015 E.C.">2015 E.C. (2022/23)</option>
+                                <option value="2014 E.C.">2014 E.C. (2021/22)</option>
+                                <option value="2013 E.C.">2013 E.C. (2020/21)</option>
+                                <option value="2012 E.C.">2012 E.C. (2019/20)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stream">Stream</label>
+
+                            <select id="stream">
+                                <option value="Both Streams">Both Natural & Social</option>
+                                <option value="Natural Science">Natural Science</option>
+                                <option value="Social Science">Social Science</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Content Details</label>
+
+                            <input
+                                type="text"
+                                id="notes"
+                                placeholder="e.g. Full Booklet with Answers & Explanations"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="file-box">
+
+                        <label style="font-weight:bold; display:block; margin-bottom:10px;">
+                            Choose Past Exam File (PDF, DOC, DOCX, TXT)
+                        </label>
+
+                        <input
+                            type="file"
+                            id="examFile"
+                            accept=".pdf,.doc,.docx,.txt"
+                            required
+                        >
+
+                        <p style="font-size:13px; color:#64748B;">
+                            Maximum file size: 3 MB
+                        </p>
+
+                    </div>
+
+
+                    <button type="submit" class="btn-upload">
+                        Upload Past Exam File
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- UPLOADED FILES TABLE -->
+            <section class="wide-card">
+
+                <h2>Uploaded Past Examination Files</h2>
+
+                <div class="grid-2">
+
+                    <input
+                        type="text"
+                        id="searchBox"
+                        placeholder="Search by subject or file name..."
+                    >
+
+                    <select id="yearFilter">
+                        <option value="">All Years</option>
+                        <option value="2017 E.C.">2017 E.C.</option>
+                        <option value="2016 E.C.">2016 E.C.</option>
+                        <option value="2015 E.C.">2015 E.C.</option>
+                        <option value="2014 E.C.">2014 E.C.</option>
+                        <option value="2013 E.C.">2013 E.C.</option>
+                        <option value="2012 E.C.">2012 E.C.</option>
+                    </select>
+
+                </div>
+
+
+                <div style="overflow-x:auto;">
+
+                    <table style="width:100%; border-collapse:collapse;">
+
+                        <thead>
+                            <tr style="background:#162B4D; color:white; text-align:left;">
+                                <th style="padding:12px;">No.</th>
+                                <th style="padding:12px;">Year</th>
+                                <th style="padding:12px;">Subject</th>
+                                <th style="padding:12px;">File Name</th>
+                                <th style="padding:12px;">Details</th>
+                                <th style="padding:12px;">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+
+                <p id="emptyMsg" style="text-align:center; margin-top:15px; color:#64748B;">
+                    No past exam files uploaded yet.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- ADMIN AUTHENTICATION -->
+    <script src="admin-auth.js"></script>
+    <script src="../js/navigation.js"></script>
+
+
+    <script>
+
+        // =====================================
+        // GET HTML ELEMENTS
+        // =====================================
+
+        const subjectSelect = document.getElementById("subject");
+        const uploadForm = document.getElementById("uploadForm");
+        const tableBody = document.getElementById("tableBody");
+        const searchBox = document.getElementById("searchBox");
+        const yearFilter = document.getElementById("yearFilter");
+
+
+        // =====================================
+        // SAFE LOCAL STORAGE
+        // =====================================
+
+        function getPastExamFiles() {
+            try {
+                return JSON.parse(localStorage.getItem("pastExamFiles")) || [];
+            } catch (error) {
+                console.error(error);
+                return [];
+            }
+        }
+
+
+        // =====================================
+        // LOAD SUBJECTS
+        // =====================================
+
+        function loadSubjects() {
+
+            const subs = (() => {
+                try {
+                    return JSON.parse(localStorage.getItem("subjects")) || [];
+                } catch (error) {
+                    return [];
+                }
+            })();
+
+            subjectSelect.innerHTML =
+                '<option value="">-- Select Subject --</option>';
+
+            subs.forEach(function(subject) {
+
+                const option = document.createElement("option");
+
+                option.value = subject.name;
+                option.textContent = subject.name;
+
+                subjectSelect.appendChild(option);
+
+            });
+
+        }
+
+
+        // =====================================
+        // UPLOAD PAST EXAM FILE
+        // =====================================
+
+        uploadForm.addEventListener("submit", function(e) {
+
+            e.preventDefault();
+
+            const fileInput = document.getElementById("examFile");
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert("Please select a file!");
+                return;
+            }
+
+            if (file.size > 3 * 1024 * 1024) {
+                alert("File is too large! Please upload a file under 3MB.");
+                return;
+            }
+
+            const allowedExtensions = ["pdf", "doc", "docx", "txt"];
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            if (!allowedExtensions.includes(extension)) {
+                alert("Please select a PDF, DOC, DOCX, or TXT file!");
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function(event) {
+
+                try {
+
+                    const files = getPastExamFiles();
+
+                    files.push({
+
+                        id: Date.now(),
+
+                        subject: subjectSelect.value,
+
+                        year: document.getElementById("examYear").value,
+
+                        stream: document.getElementById("stream").value,
+
+                        notes: document.getElementById("notes").value.trim(),
+
+                        fileName: file.name,
+
+                        fileData: event.target.result
+
+                    });
+
+                    localStorage.setItem(
+                        "pastExamFiles",
+                        JSON.stringify(files)
+                    );
+
+                    alert("Past Exam file uploaded successfully!");
+
+                    uploadForm.reset();
+
+                    renderTable();
+
+                } catch (error) {
+
+                    alert("Unable to save file. Browser storage may be full.");
+
+                    console.error(error);
+
+                }
+
+            };
+
+            reader.onerror = function() {
+                alert("Error reading the selected file!");
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+
+        // =====================================
+        // OPEN PAST EXAM FILE
+        // =====================================
+
+        function openFile(id) {
+
+            const files = getPastExamFiles();
+
+            const fileObj = files.find(function(file) {
+                return file.id === id;
+            });
+
+            if (!fileObj || !fileObj.fileData) {
+                alert("File not found!");
+                return;
+            }
+
+            try {
+
+                const parts = fileObj.fileData.split(",");
+
+                const mimeMatch = parts[0].match(/:(.*?);/);
+
+                if (!mimeMatch || !parts[1]) {
+                    alert("Invalid file data!");
+                    return;
+                }
+
+                const mime = mimeMatch[1];
+
+                const byteCharacters = atob(parts[1]);
+
+                const byteNumbers = new Uint8Array(byteCharacters.length);
+
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+
+                const blob = new Blob(
+                    [byteNumbers],
+                    { type: mime }
+                );
+
+                const blobUrl = URL.createObjectURL(blob);
+
+                const newWindow = window.open(blobUrl, "_blank");
+
+                if (!newWindow) {
+                    URL.revokeObjectURL(blobUrl);
+                    alert("Please allow pop-ups to open the file.");
+                    return;
+                }
+
+                setTimeout(function() {
+                    URL.revokeObjectURL(blobUrl);
+                }, 60000);
+
+            } catch (error) {
+
+                alert("Unable to open this file!");
+                console.error(error);
+
+            }
+
+        }
+
+
+        // =====================================
+        // DISPLAY UPLOADED FILES
+        // =====================================
+
+        function renderTable() {
+
+            const files = getPastExamFiles();
+
+            const txt = searchBox.value.toLowerCase().trim();
+
+            const yr = yearFilter.value;
+
+            tableBody.innerHTML = "";
+
+            const filtered = files.filter(function(file) {
+
+                const subject = (file.subject || "").toLowerCase();
+
+                const fileName = (file.fileName || "").toLowerCase();
+
+                const matchesSearch =
+                    subject.includes(txt) || fileName.includes(txt);
+
+                const matchesYear =
+                    !yr || file.year === yr;
+
+                return matchesSearch && matchesYear;
+
+            });
+
+            document.getElementById("emptyMsg").style.display =
+                filtered.length ? "none" : "block";
+
+
+            filtered.forEach(function(file, index) {
+
+                const row = document.createElement("tr");
+
+                row.style.borderBottom = "1px solid #ddd";
+
+                const values = [
+                    index + 1,
+                    file.year || "",
+                    file.subject || "",
+                    file.fileName || "",
+                    file.notes || ""
+                ];
+
+                values.forEach(function(value) {
+
+                    const td = document.createElement("td");
+
+                    td.style.padding = "12px";
+                    td.textContent = value;
+
+                    row.appendChild(td);
+
+                });
+
+
+                // ACTION CELL
+
+                const actionCell = document.createElement("td");
+
+                actionCell.style.padding = "12px";
+
+
+                // OPEN BUTTON
+
+                const openButton = document.createElement("button");
+
+                openButton.type = "button";
+                openButton.className = "btn-open";
+                openButton.textContent = "Open";
+
+                openButton.addEventListener("click", function() {
+                    openFile(file.id);
+                });
+
+
+                // DELETE BUTTON
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.className = "btn-del";
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener("click", function() {
+                    delFile(file.id);
+                });
+
+
+                actionCell.appendChild(openButton);
+                actionCell.appendChild(deleteButton);
+
+                row.appendChild(actionCell);
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+
+        // =====================================
+        // DELETE FILE
+        // =====================================
+
+        function delFile(id) {
+
+            if (!confirm("Delete this past exam file?")) {
+                return;
+            }
+
+            const files = getPastExamFiles();
+
+            const updatedFiles = files.filter(function(file) {
+                return file.id !== id;
+            });
+
+            localStorage.setItem(
+                "pastExamFiles",
+                JSON.stringify(updatedFiles)
+            );
+
+            renderTable();
+
+            alert("Past Exam file deleted successfully!");
+
+        }
+
+
+        // =====================================
+        // SEARCH AND FILTER
+        // =====================================
+
+        searchBox.addEventListener("input", renderTable);
+
+        yearFilter.addEventListener("change", renderTable);
+
+
+        // =====================================
+        // LOGOUT
+        // =====================================
+
+        document.getElementById("logoutBtn").addEventListener("click", function(event) {
+
+            event.preventDefault();
+
+            logoutAdmin();
+
+        });
+
+
+        // =====================================
+        // INITIALIZE PAGE
+        // =====================================
+
+        loadSubjects();
+
+        renderTable();
+
+    </script>
+
+</body>
+</html>

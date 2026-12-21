@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subjects - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <h2 class="logo">
+                Entrance Exam Preparation System
+            </h2>
+
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html">Materials</a>
+                <a href="Past-Exam.html">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">My History</a>
+                <a href="#" onclick="logoutStudent(); return false;">Logout</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="container" style="padding: 35px 20px;">
+
+        <h1>Available Subjects</h1>
+
+        <p>
+            Select a subject to access its learning materials.
+        </p>
+
+
+        <!-- Search Subject -->
+        <div class="form-group" style="margin-top: 25px;">
+
+            <input
+                type="text"
+                id="searchSubject"
+                placeholder="Search subjects...">
+
+        </div>
+
+
+        <!-- Subject List -->
+        <section class="feature-grid" id="subjectList">
+
+        </section>
+
+
+        <p id="emptyMessage" style="text-align: center; display: none;">
+            No subjects found.
+        </p>
+
+    </main>
+
+
+    <!-- Subject JavaScript -->
+    <script>
+
+        // Default Subjects
+        const defaultSubjects = [
+
+            {
+                name: "Mathematics",
+                stream: "Natural Science",
+                description: "Study algebra, geometry, calculus and other mathematical topics."
+            },
+
+            {
+                name: "Physics",
+                stream: "Natural Science",
+                description: "Learn mechanics, electricity, waves and modern physics."
+            },
+
+            {
+                name: "Chemistry",
+                stream: "Natural Science",
+                description: "Study chemical reactions, elements and compounds."
+            },
+
+            {
+                name: "Biology",
+                stream: "Natural Science",
+                description: "Learn about living organisms and biological systems."
+            },
+
+            {
+                name: "English",
+                stream: "Both Streams",
+                description: "Improve grammar, reading, vocabulary and communication."
+            },
+
+            {
+                name: "History",
+                stream: "Social Science",
+                description: "Study historical events, civilizations and societies."
+            }
+
+        ];
+
+
+        // Get Subjects
+        function getSubjects() {
+
+            try {
+
+                const savedSubjects =
+                    JSON.parse(localStorage.getItem("subjects"));
+
+                if (Array.isArray(savedSubjects) && savedSubjects.length > 0) {
+                    return savedSubjects;
+                }
+
+            } catch (error) {
+
+                console.error("Error loading subjects:", error);
+
+            }
+
+            return defaultSubjects;
+
+        }
+
+
+        // Display Subjects
+        function displaySubjects(subjects) {
+
+            const subjectList =
+                document.getElementById("subjectList");
+
+            const emptyMessage =
+                document.getElementById("emptyMessage");
+
+            subjectList.innerHTML = "";
+
+            if (subjects.length === 0) {
+
+                emptyMessage.style.display = "block";
+
+                return;
+
+            }
+
+            emptyMessage.style.display = "none";
+
+
+            subjects.forEach(function(subject) {
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "feature-card";
+
+
+                const title =
+                    document.createElement("h3");
+
+                title.textContent = subject.name;
+
+
+                const stream =
+                    document.createElement("p");
+
+                stream.textContent =
+                    "Stream: " + (subject.stream || "Not specified");
+
+
+                const description =
+                    document.createElement("p");
+
+                description.textContent =
+                    subject.description || "No description available.";
+
+
+                const link =
+                    document.createElement("a");
+
+                link.href =
+                    "material.html?subject=" +
+                    encodeURIComponent(subject.name);
+
+                link.className = "btn-primary";
+
+                link.textContent = "View Materials";
+
+
+                card.appendChild(title);
+
+                card.appendChild(stream);
+
+                card.appendChild(description);
+
+                card.appendChild(link);
+
+                subjectList.appendChild(card);
+
+            });
+
+        }
+
+
+        // Search Subjects
+        document.getElementById("searchSubject")
+            .addEventListener("input", function() {
+
+                const searchText =
+                    this.value.toLowerCase().trim();
+
+                const subjects = getSubjects();
+
+                const filteredSubjects =
+                    subjects.filter(function(subject) {
+
+                        return (
+                            subject.name.toLowerCase().includes(searchText) ||
+                            (subject.stream || "").toLowerCase().includes(searchText)
+                        );
+
+                    });
+
+                displaySubjects(filteredSubjects);
+
+            });
+
+
+        // Initial Loading
+        displaySubjects(getSubjects());
+
+    </script>
+
+
+    <!-- Authentication Script -->
+    <script src="js/auth.js"></script>
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>

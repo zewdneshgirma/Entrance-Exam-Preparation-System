@@ -1,0 +1,156 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Login - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <h2 class="logo">Entrance Exam Preparation System</h2>
+
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="login.html" class="active-page">Login</a>
+                <a href="register.html">Register</a>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Student Login Form -->
+    <section class="form-container">
+        <div class="form-box">
+
+            <h1>Student Login</h1>
+
+            <p>Login to access your learning dashboard.</p>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <p id="errorMessage" style="color: red; margin-bottom: 15px;"></p>
+
+                <button type="submit" class="btn-primary">
+                    Login
+                </button>
+
+            </form>
+
+            <p style="margin-top: 20px;">
+                Don't have an account?
+                <a href="register.html">Register Here</a>
+            </p>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+    </footer>
+
+    <!-- Student Login JavaScript -->
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim().toLowerCase();
+
+            const password = document.getElementById("password").value;
+
+            const errorMessage = document.getElementById("errorMessage");
+
+            errorMessage.textContent = "";
+
+            // Prevent administrator login from the student page
+            if (email === "admin@gmail.com") {
+
+                errorMessage.textContent =
+                    "Admin cannot login from the student page.";
+
+                return;
+            }
+
+            // Get registered students from localStorage
+            const registeredStudents =
+                JSON.parse(localStorage.getItem("registeredStudents")) || [];
+
+            // Find student using email and password
+            const student = registeredStudents.find(function(item) {
+
+                return (
+                    item.email &&
+                    item.email.trim().toLowerCase() === email &&
+                    item.password === password
+                );
+
+            });
+
+            // Check login information
+            if (!student) {
+
+                errorMessage.textContent =
+                    "Invalid email or password. Please try again.";
+
+                return;
+            }
+
+            // Save current student information
+            localStorage.setItem("currentStudent", JSON.stringify({
+
+                fullName: student.fullName || student.name || "Student",
+
+                email: student.email,
+
+                stream: student.stream || "Not specified"
+
+            }));
+
+            // Login successful
+            alert("Login successful!");
+
+            window.location.href = "dashboard.html";
+
+        });
+    </script>
+
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>
+```

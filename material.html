@@ -1,0 +1,866 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Study Materials - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .materials-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .materials-header {
+            margin-bottom: 25px;
+        }
+
+        .materials-header h1 {
+            color: #162B4D;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 13px;
+            margin: 20px 0;
+            border: 1px solid #D5DCE8;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .material-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            min-width: 0;
+        }
+
+        .material-card h3 {
+            color: #162B4D;
+            margin-bottom: 12px;
+        }
+
+        .material-card p {
+            margin-bottom: 12px;
+            color: #555;
+        }
+
+        .material-card a {
+            display: inline-block;
+            background: #2563EB;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 8px;
+        }
+
+        .material-card a:hover {
+            background: #162B4D;
+        }
+
+        .material-card video {
+            width: 100%;
+            margin-top: 12px;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .no-materials {
+            background: #E8F0FE;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: #162B4D;
+            grid-column: 1 / -1;
+        }
+
+        .file-status {
+            color: #2563EB;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .file-error {
+            color: #DC2626;
+            font-size: 14px;
+        }
+
+        .stream-badge {
+            display: inline-block;
+            background: #E8F0FE;
+            color: #162B4D;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        @media screen and (max-width: 600px) {
+            .materials-container {
+                padding: 15px;
+            }
+
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="nav-container">
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html" class="active-page">Materials</a>
+                <a href="Past-Exam.html">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+                <a href="#" onclick="logoutStudent()">Logout</a>
+            </nav>
+
+        </div>
+
+    </header>
+
+    <!-- Main Content -->
+    <main class="materials-container">
+
+        <div class="materials-header">
+
+            <h1>Study Materials</h1>
+
+            <p>
+                Access learning materials and study resources
+                to prepare for your entrance examination.
+            </p>
+
+            <p id="studentStreamDisplay"></p>
+
+            <input
+                type="text"
+                id="searchMaterial"
+                class="search-box"
+                placeholder="Search materials by title or subject..."
+            >
+
+        </div>
+
+        <!-- Materials Display -->
+        <div class="materials-grid" id="materialsList"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <script>
+
+        // ==========================================
+        // STEP 1: GET LOGGED-IN STUDENT
+        // ==========================================
+
+        let currentStudent = null;
+
+        try {
+
+            currentStudent = JSON.parse(
+                localStorage.getItem("currentStudent") || "null"
+            );
+
+        } catch (error) {
+
+            console.error("Student data error:", error);
+
+        }
+
+        const studentStream = currentStudent
+            ? (currentStudent.stream || "").trim()
+            : "";
+
+        const normalizedStudentStream = studentStream.toLowerCase();
+
+        // Display student's stream
+        const studentStreamDisplay =
+            document.getElementById("studentStreamDisplay");
+
+        if (studentStream) {
+
+            studentStreamDisplay.textContent =
+                "Your Stream: " + studentStream;
+
+        } else {
+
+            studentStreamDisplay.textContent =
+                "Your stream is not specified. Please contact Admin.";
+
+        }
+
+
+        // ==========================================
+        // STEP 2: INDEXEDDB CONFIGURATION
+        // ==========================================
+
+        const DB_NAME = "EntranceExamDB";
+        const STORE_NAME = "materialFiles";
+
+        const activeFileURLs = new Set();
+
+
+        // ==========================================
+        // STEP 3: OPEN INDEXEDDB
+        // ==========================================
+
+        function openDatabase() {
+
+            return new Promise(function(resolve, reject) {
+
+                const request = indexedDB.open(DB_NAME, 1);
+
+                request.onsuccess = function() {
+
+                    const db = request.result;
+
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+
+                        db.close();
+
+                        reject(
+                            new Error("Material file storage does not exist.")
+                        );
+
+                        return;
+                    }
+
+                    resolve(db);
+
+                };
+
+                request.onerror = function() {
+
+                    reject(request.error);
+
+                };
+
+                request.onblocked = function() {
+
+                    reject(
+                        new Error("Database is blocked by another page.")
+                    );
+
+                };
+
+            });
+
+        }
+
+
+        // ==========================================
+        // STEP 4: GET FILE RECORD FROM INDEXEDDB
+        // ==========================================
+
+        async function getUploadedFile(fileId) {
+
+            const db = await openDatabase();
+
+            return new Promise(function(resolve, reject) {
+
+                const transaction = db.transaction(
+                    STORE_NAME,
+                    "readonly"
+                );
+
+                const store = transaction.objectStore(STORE_NAME);
+
+                const request = store.get(fileId);
+
+                request.onsuccess = function() {
+
+                    const result = request.result;
+
+                    db.close();
+
+                    resolve(result);
+
+                };
+
+                request.onerror = function() {
+
+                    db.close();
+
+                    reject(request.error);
+
+                };
+
+            });
+
+        }
+
+
+        // ==========================================
+        // STEP 5: EXTRACT FILE FROM ADMIN RECORD
+        // ==========================================
+
+        function extractFileData(savedFile) {
+
+            if (!savedFile) {
+
+                throw new Error("File record not found.");
+
+            }
+
+            const file = savedFile.file;
+
+            if (!(file instanceof Blob)) {
+
+                throw new Error(
+                    "Stored file is not a valid File or Blob."
+                );
+
+            }
+
+            return file;
+
+        }
+
+
+        // ==========================================
+        // STEP 6: GET FILE EXTENSION
+        // ==========================================
+
+        function getFileExtension(fileName) {
+
+            if (!fileName || !fileName.includes(".")) {
+                return "";
+            }
+
+            return fileName
+                .split(".")
+                .pop()
+                .toLowerCase();
+
+        }
+
+
+        // ==========================================
+        // STEP 7: DEFAULT MATERIALS
+        // ==========================================
+
+        const defaultMaterials = [
+
+            {
+                id: 1,
+                title: "Mathematics Study Notes",
+                subject: "Mathematics",
+                stream: "Both",
+                description: "Basic mathematics concepts and exercises.",
+                url: ""
+            },
+
+            {
+                id: 2,
+                title: "Physics Study Notes",
+                subject: "Physics",
+                stream: "Natural Science",
+                description: "Physics concepts and practice materials.",
+                url: ""
+            },
+
+            {
+                id: 3,
+                title: "Chemistry Study Notes",
+                subject: "Chemistry",
+                stream: "Natural Science",
+                description: "Chemistry notes and important topics.",
+                url: ""
+            },
+
+            {
+                id: 4,
+                title: "Biology Study Notes",
+                subject: "Biology",
+                stream: "Natural Science",
+                description: "Biology concepts and study resources.",
+                url: ""
+            },
+
+            {
+                id: 5,
+                title: "English Study Materials",
+                subject: "English",
+                stream: "Both",
+                description: "English grammar and reading exercises.",
+                url: ""
+            }
+
+        ];
+
+
+        // ==========================================
+        // STEP 8: LOAD MATERIALS FROM LOCALSTORAGE
+        // ==========================================
+
+        let materials = [];
+
+        try {
+
+            materials = JSON.parse(
+                localStorage.getItem("materials") || "[]"
+            );
+
+            if (!Array.isArray(materials)) {
+                materials = [];
+            }
+
+        } catch (error) {
+
+            console.error("Materials loading error:", error);
+
+            materials = [];
+
+        }
+
+        // Use default materials only if Admin has added none
+        if (materials.length === 0) {
+
+            materials = defaultMaterials;
+
+        }
+
+
+        // ==========================================
+        // STEP 9: GET SELECTED SUBJECT FROM URL
+        // ==========================================
+
+        const urlParams = new URLSearchParams(
+            window.location.search
+        );
+
+        const selectedSubject = urlParams.get("subject");
+
+
+        // ==========================================
+        // STEP 10: CHECK MATERIAL STREAM
+        // ==========================================
+
+        function materialBelongsToStudent(material) {
+
+            const materialStream = (
+                material.stream || ""
+            ).trim().toLowerCase();
+
+            if (!normalizedStudentStream) {
+                return false;
+            }
+
+            return (
+                materialStream === normalizedStudentStream ||
+                materialStream === "both"
+            );
+
+        }
+
+
+        // ==========================================
+        // STEP 11: CREATE MATERIAL CARD
+        // ==========================================
+
+        function createMaterialCard(material) {
+
+            const card = document.createElement("div");
+
+            card.className = "material-card";
+
+            const title = document.createElement("h3");
+
+            title.textContent =
+                material.title || "Untitled Material";
+
+            const streamBadge = document.createElement("span");
+
+            streamBadge.className = "stream-badge";
+
+            streamBadge.textContent =
+                material.stream || "Not specified";
+
+            const subject = document.createElement("p");
+
+            subject.textContent =
+                "Subject: " +
+                (material.subject || "Not specified");
+
+            const description = document.createElement("p");
+
+            description.textContent =
+                material.description || "No description available.";
+
+            card.appendChild(title);
+            card.appendChild(streamBadge);
+            card.appendChild(subject);
+            card.appendChild(description);
+
+            return card;
+
+        }
+
+
+        // ==========================================
+        // STEP 12: DISPLAY UPLOADED FILE
+        // ==========================================
+
+        async function displayUploadedFile(card, material) {
+
+            const savedFile = await getUploadedFile(
+                material.fileId
+            );
+
+            if (!savedFile) {
+
+                throw new Error(
+                    "File not found in this browser's IndexedDB."
+                );
+
+            }
+
+            const file = extractFileData(savedFile);
+
+            const fileURL = URL.createObjectURL(file);
+
+            activeFileURLs.add(fileURL);
+
+            const fileName =
+                material.fileName ||
+                savedFile.name ||
+                "Study Material";
+
+            const extension = getFileExtension(fileName);
+
+            const fileType = (
+                material.fileType ||
+                savedFile.type ||
+                file.type ||
+                ""
+            ).toLowerCase();
+
+
+            // PDF FILE
+            if (
+                extension === "pdf" ||
+                fileType.includes("pdf")
+            ) {
+
+                const link = document.createElement("a");
+
+                link.href = fileURL;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                link.textContent = "Open PDF";
+
+                card.appendChild(link);
+
+            }
+
+
+            // WORD FILE
+            else if (
+                extension === "doc" ||
+                extension === "docx"
+            ) {
+
+                const link = document.createElement("a");
+
+                link.href = fileURL;
+                link.download = fileName;
+
+                link.textContent = "Download Word File";
+
+                card.appendChild(link);
+
+            }
+
+
+            // VIDEO FILE
+            else if (
+                extension === "mp4" ||
+                extension === "webm" ||
+                fileType.startsWith("video/")
+            ) {
+
+                const video = document.createElement("video");
+
+                video.controls = true;
+                video.preload = "metadata";
+                video.playsInline = true;
+                video.src = fileURL;
+
+                card.appendChild(video);
+
+            }
+
+
+            // OTHER FILES
+            else {
+
+                const link = document.createElement("a");
+
+                link.href = fileURL;
+                link.download = fileName;
+
+                link.textContent = "Download Material";
+
+                card.appendChild(link);
+
+            }
+
+            // File name information
+            const fileInfo = document.createElement("p");
+
+            fileInfo.className = "file-status";
+
+            fileInfo.textContent =
+                "Uploaded file: " + fileName;
+
+            card.appendChild(fileInfo);
+
+        }
+
+
+        // ==========================================
+        // STEP 13: DISPLAY MATERIALS
+        // ==========================================
+
+        async function displayMaterials(searchText = "") {
+
+            const materialsList =
+                document.getElementById("materialsList");
+
+            materialsList.innerHTML = "";
+
+            const search = searchText.toLowerCase().trim();
+
+            // Filter materials by student's stream and search
+            const filteredMaterials = materials.filter(
+                function(material) {
+
+                    const title =
+                        (material.title || "").toLowerCase();
+
+                    const subject =
+                        (material.subject || "").toLowerCase();
+
+                    const description =
+                        (material.description || "").toLowerCase();
+
+                    const matchesSearch =
+                        title.includes(search) ||
+                        subject.includes(search) ||
+                        description.includes(search);
+
+                    const matchesSubject =
+                        !selectedSubject ||
+                        subject === selectedSubject.toLowerCase();
+
+                    const matchesStream =
+                        materialBelongsToStudent(material);
+
+                    return (
+                        matchesSearch &&
+                        matchesSubject &&
+                        matchesStream
+                    );
+
+                }
+            );
+
+
+            // No materials
+            if (filteredMaterials.length === 0) {
+
+                const noMaterials =
+                    document.createElement("div");
+
+                noMaterials.className = "no-materials";
+
+                const messageTitle =
+                    document.createElement("h3");
+
+                const messageText =
+                    document.createElement("p");
+
+                messageTitle.textContent = "No Materials Found";
+
+                if (!studentStream) {
+
+                    messageText.textContent =
+                        "Your student stream is not specified. Please contact Admin.";
+
+                } else {
+
+                    messageText.textContent =
+                        "No study materials are currently available for your stream or this search.";
+
+                }
+
+                noMaterials.appendChild(messageTitle);
+                noMaterials.appendChild(messageText);
+
+                materialsList.appendChild(noMaterials);
+
+                return;
+
+            }
+
+
+            // Display each material
+            for (const material of filteredMaterials) {
+
+                const card = createMaterialCard(material);
+
+                // Uploaded file
+                if (material.fileId) {
+
+                    try {
+
+                        await displayUploadedFile(
+                            card,
+                            material
+                        );
+
+                    } catch (error) {
+
+                        console.error(
+                            "File loading error:",
+                            error
+                        );
+
+                        const errorMessage =
+                            document.createElement("p");
+
+                        errorMessage.className = "file-error";
+
+                        errorMessage.textContent =
+                            "File could not be loaded. Please contact Admin.";
+
+                        card.appendChild(errorMessage);
+
+                    }
+
+                }
+
+
+                // External material URL
+                else if (material.url) {
+
+                    const link = document.createElement("a");
+
+                    link.href = material.url;
+
+                    link.textContent = "Open Material";
+
+                    link.target = "_blank";
+
+                    link.rel = "noopener noreferrer";
+
+                    card.appendChild(link);
+
+                }
+
+
+                // No file or URL
+                else {
+
+                    const message =
+                        document.createElement("p");
+
+                    message.textContent =
+                        "Material file or link has not been provided yet.";
+
+                    card.appendChild(message);
+
+                }
+
+                materialsList.appendChild(card);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // STEP 14: SEARCH MATERIALS
+        // ==========================================
+
+        document.getElementById("searchMaterial")
+            .addEventListener("input", function() {
+
+                displayMaterials(this.value);
+
+            });
+
+
+        // ==========================================
+        // STEP 15: CLEAN UP FILE URLS
+        // ==========================================
+
+        window.addEventListener("beforeunload", function() {
+
+            activeFileURLs.forEach(function(fileURL) {
+
+                URL.revokeObjectURL(fileURL);
+
+            });
+
+            activeFileURLs.clear();
+
+        });
+
+
+        // ==========================================
+        // STEP 16: INITIALIZE PAGE
+        // ==========================================
+
+        displayMaterials();
+
+    </script>
+
+    <!-- Student Authentication Script -->
+    <script src="js/auth.js"></script>
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>

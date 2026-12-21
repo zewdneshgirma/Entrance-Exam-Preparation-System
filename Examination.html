@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Examinations - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .examination-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #162B4D;
+            margin-bottom: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #D5DCE8;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+
+        .examination-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .examination-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .examination-card h3 {
+            color: #162B4D;
+            margin-bottom: 12px;
+        }
+
+        .examination-card p {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .start-button {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .start-button:hover {
+            background: #162B4D;
+        }
+
+        .start-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .no-examinations {
+            background: #E8F0FE;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .exam-status {
+            color: #B45309;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html">Materials</a>
+                <a href="Past-Exam.html">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+                <a href="#" onclick="logoutStudent()">Logout</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Examination Section -->
+    <main class="examination-container">
+
+        <div class="page-header">
+
+            <h1>Available Examinations</h1>
+
+            <p>
+                Select an examination and test your knowledge.
+                Your result will be calculated automatically.
+            </p>
+
+            <input
+                type="text"
+                id="searchExam"
+                class="search-input"
+                placeholder="Search examinations by title or subject..."
+            >
+
+        </div>
+
+
+        <!-- Examination Cards -->
+        <div class="examination-grid" id="examinationList"></div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+    </footer>
+
+
+    <!-- Examination JavaScript -->
+    <script>
+
+        // Get examinations from localStorage
+        let examinations = [];
+
+        try {
+            examinations = JSON.parse(
+                localStorage.getItem("examinations") || "[]"
+            );
+
+            if (!Array.isArray(examinations)) {
+                examinations = [];
+            }
+
+        } catch (error) {
+            examinations = [];
+            console.error("Unable to load examinations:", error);
+        }
+
+
+        // Get questions from localStorage
+        let examQuestions = [];
+
+        try {
+            examQuestions = JSON.parse(
+                localStorage.getItem("examQuestions") || "[]"
+            );
+
+            if (!Array.isArray(examQuestions)) {
+                examQuestions = [];
+            }
+
+        } catch (error) {
+            examQuestions = [];
+            console.error("Unable to load questions:", error);
+        }
+
+
+        // Display examinations
+        function displayExaminations(searchText = "") {
+
+            const examinationList =
+                document.getElementById("examinationList");
+
+            examinationList.innerHTML = "";
+
+
+            // Filter examinations
+            const filteredExaminations = examinations.filter(function(exam) {
+
+                const title = (exam.title || "").toLowerCase();
+                const subject = (exam.subject || "").toLowerCase();
+                const search = searchText.toLowerCase();
+
+                return title.includes(search) || subject.includes(search);
+
+            });
+
+
+            // Show message if no examinations exist
+            if (filteredExaminations.length === 0) {
+
+                examinationList.innerHTML = `
+                    <div class="no-examinations">
+                        <h3>No Examinations Available</h3>
+                        <p>
+                            Please check again later.
+                            Examinations will appear here after the
+                            administrator creates them.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            // Create examination cards
+            filteredExaminations.forEach(function(exam) {
+
+                const card = document.createElement("div");
+
+                card.className = "examination-card";
+
+
+                // Count questions for this subject
+                const matchingQuestions = examQuestions.filter(function(question) {
+
+                    return (
+                        (question.subject || "").toLowerCase() ===
+                        (exam.subject || "").toLowerCase()
+                    );
+
+                });
+
+
+                const title = document.createElement("h3");
+                title.textContent = exam.title || "Untitled Examination";
+
+                const subject = document.createElement("p");
+                subject.textContent =
+                    "Subject: " + (exam.subject || "Not specified");
+
+                const duration = document.createElement("p");
+                duration.textContent =
+                    "Duration: " + (exam.duration || 0) + " minutes";
+
+                const questionCount = document.createElement("p");
+                questionCount.textContent =
+                    "Available Questions: " + matchingQuestions.length;
+
+                const passMark = document.createElement("p");
+                passMark.textContent =
+                    "Pass Mark: " + (exam.passMark || 0) + "%";
+
+                const description = document.createElement("p");
+                description.textContent =
+                    exam.description || "No description available.";
+
+
+                // Start examination button
+                const startButton = document.createElement("button");
+
+                startButton.className = "start-button";
+                startButton.textContent = "Start Examination";
+
+
+                // Check question availability
+                const requiredQuestions = Number(exam.questions) || 0;
+
+                if (
+                    matchingQuestions.length === 0 ||
+                    requiredQuestions <= 0
+                ) {
+
+                    startButton.disabled = true;
+
+                    const status = document.createElement("p");
+                    status.className = "exam-status";
+                    status.textContent =
+                        "Questions are not available for this examination.";
+
+                    card.appendChild(status);
+
+                }
+
+
+                startButton.addEventListener("click", function() {
+
+                    if (matchingQuestions.length === 0 || requiredQuestions <= 0) {
+                        alert("No questions are available for this examination.");
+                        return;
+                    }
+
+                    // Save selected examination
+                    localStorage.setItem(
+                        "selectedExamination",
+                        JSON.stringify(exam)
+                    );
+
+                    // Go to examination taking page
+                    window.location.href = "take-exam.html";
+
+                });
+
+
+                card.appendChild(title);
+                card.appendChild(subject);
+                card.appendChild(duration);
+                card.appendChild(questionCount);
+                card.appendChild(passMark);
+                card.appendChild(description);
+                card.appendChild(startButton);
+
+                examinationList.appendChild(card);
+
+            });
+
+        }
+
+
+        // Search examinations
+        document.getElementById("searchExam")
+            .addEventListener("input", function() {
+
+                displayExaminations(this.value);
+
+            });
+
+
+        // Load examinations
+        displayExaminations();
+
+    </script>
+
+
+    <!-- Student Authentication Script -->
+    <script src="js/auth.js"></script>
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>

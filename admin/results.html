@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Results - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+
+        <div class="nav-container">
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
+            <nav class="nav-links">
+
+                <a href="dashboard.html">Dashboard</a>
+                <a href="students.html">Students</a>
+                <a href="subjects.html">Subjects</a>
+                <a href="materials.html">Materials</a>
+                <a href="questions.html">Questions</a>
+                <a href="examinations.html">Examinations</a>
+                <a href="results.html" class="active-page">Results</a>
+
+                <a href="login.html" id="logoutBtn">Logout</a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- DASHBOARD CONTAINER -->
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h3>Admin Panel</h3>
+
+            <a href="dashboard.html">Dashboard</a>
+            <a href="students.html">Manage Students</a>
+            <a href="subjects.html">Manage Subjects</a>
+            <a href="materials.html">Manage Materials</a>
+            <a href="questions.html">Manage Questions</a>
+            <a href="examinations.html">Manage Examinations</a>
+            <a href="results.html" class="active-page">View Results</a>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <h1>Examination Results</h1>
+
+            <p>View and manage student examination results.</p>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-container">
+
+                <div class="stat-card">
+
+                    <h3>Total Attempts</h3>
+
+                    <h2 id="totalAttempts">0</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <h3>Passed</h3>
+
+                    <h2 id="passedCount">0</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <h3>Failed</h3>
+
+                    <h2 id="failedCount">0</h2>
+
+                </div>
+
+            </div>
+
+
+            <!-- RESULTS SECTION -->
+            <section class="content-section">
+
+                <h2>Student Results</h2>
+
+
+                <!-- SEARCH -->
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search student, email, exam or subject..."
+                >
+
+
+                <!-- FILTER -->
+                <select id="statusFilter">
+
+                    <option value="all">All Results</option>
+
+                    <option value="Passed">Passed</option>
+
+                    <option value="Failed">Failed</option>
+
+                </select>
+
+
+                <!-- RESULTS TABLE -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>No.</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Exam</th>
+                                <th>Subject</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                                <th>Date</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="resultsTable">
+
+                            <tr>
+
+                                <td colspan="9">
+                                    No results available.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- ADMIN AUTHENTICATION -->
+    <script src="admin-auth.js"></script>
+
+    <!-- NAVIGATION -->
+    <script src="../js/navigation.js"></script>
+
+
+    <!-- RESULTS AND LOGOUT JAVASCRIPT -->
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // LOGOUT BUTTON
+            const logoutBtn = document.getElementById("logoutBtn");
+
+            logoutBtn.addEventListener("click", function (event) {
+
+                event.preventDefault();
+
+                const confirmLogout = confirm(
+                    "Are you sure you want to logout?"
+                );
+
+                if (confirmLogout) {
+
+                    sessionStorage.removeItem("adminLoggedIn");
+
+                    window.location.replace("login.html");
+
+                }
+
+            });
+
+
+            // SEARCH AND FILTER
+            document.getElementById("searchInput")
+                .addEventListener("input", displayResults);
+
+            document.getElementById("statusFilter")
+                .addEventListener("change", displayResults);
+
+
+            // LOAD RESULTS
+            displayResults();
+
+        });
+
+
+        // GET EXAM HISTORY
+        function getExamHistory() {
+
+            try {
+
+                return JSON.parse(
+                    localStorage.getItem("examHistory")
+                ) || [];
+
+            } catch (error) {
+
+                console.error(error);
+
+                return [];
+
+            }
+
+        }
+
+
+        // UPDATE STATISTICS
+        function updateStatistics(results) {
+
+            const total = results.length;
+
+            const passed = results.filter(result =>
+                result.status === "Passed"
+            ).length;
+
+            const failed = results.filter(result =>
+                result.status === "Failed"
+            ).length;
+
+
+            document.getElementById("totalAttempts").textContent = total;
+
+            document.getElementById("passedCount").textContent = passed;
+
+            document.getElementById("failedCount").textContent = failed;
+
+        }
+
+
+        // DISPLAY RESULTS
+        function displayResults() {
+
+            const results = getExamHistory();
+
+            updateStatistics(results);
+
+
+            const searchValue = document
+                .getElementById("searchInput")
+                .value.toLowerCase();
+
+            const selectedStatus = document
+                .getElementById("statusFilter")
+                .value;
+
+
+            const filteredResults = results.filter(result => {
+
+                const searchableText = [
+
+                    result.studentName,
+                    result.studentEmail,
+                    result.title,
+                    result.subject
+
+                ].join(" ").toLowerCase();
+
+
+                const matchesSearch =
+                    searchableText.includes(searchValue);
+
+
+                const matchesStatus =
+                    selectedStatus === "all" ||
+                    result.status === selectedStatus;
+
+
+                return matchesSearch && matchesStatus;
+
+            });
+
+
+            const table = document.getElementById("resultsTable");
+
+            table.innerHTML = "";
+
+
+            if (filteredResults.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="9">No results found.</td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            filteredResults.forEach((result, index) => {
+
+                const row = document.createElement("tr");
+
+
+                const values = [
+
+                    index + 1,
+
+                    result.studentName || "N/A",
+
+                    result.studentEmail || "N/A",
+
+                    result.title || "N/A",
+
+                    result.subject || "N/A",
+
+                    (result.score ?? 0) + "/" + (result.total ?? 0),
+
+                    (result.percentage ?? 0) + "%",
+
+                    result.status || "N/A",
+
+                    result.date || "N/A"
+
+                ];
+
+
+                values.forEach(value => {
+
+                    const cell = document.createElement("td");
+
+                    cell.textContent = value;
+
+                    row.appendChild(cell);
+
+                });
+
+
+                table.appendChild(row);
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>
